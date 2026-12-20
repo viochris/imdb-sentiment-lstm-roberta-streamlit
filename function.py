@@ -1,11 +1,10 @@
 # ==============================================================================
-# STANDARD LIBRARIES
+# 0. REQUIRED LIBRARIES & DEPENDENCIES
 # ==============================================================================
+# --- Standard Libraries ---
 import re
 
-# ==============================================================================
-# THIRD-PARTY UTILITY LIBRARIES
-# ==============================================================================
+# --- Third-Party Utility Libraries ---
 import joblib
 import nltk
 
@@ -23,9 +22,8 @@ from transformers import pipeline
 
 
 # ==============================================================================
-# GLOBAL CONFIGURATIONS
+# 1. GLOBAL CONFIGURATIONS
 # ==============================================================================
-
 # Define the maximum sequence length for the LSTM model padding.
 # This must strictly match the sequence length used during the model's training phase
 # to avoid shape mismatch errors during prediction.
@@ -33,95 +31,92 @@ MAX_LENGTH = 200
 
 
 # ==============================================================================
-# CACHED MODEL LOADING
+# 2. CACHED MODEL LOADING
 # ==============================================================================
-
 # Apply Streamlit's @st.cache_resource decorator to prevent repetitive loading.
 # Since Streamlit re-runs the entire script upon every user interaction,
-# caching ensures these heavy machine learning models and NLTK downloads 
+# caching ensures these heavy machine learning models and NLTK downloads
 # are executed only once, saving significant memory and execution time.
 @st.cache_resource
 def load_all_model():
     # Dynamically check for required NLTK corpora and download them if missing.
     # This prevents the app from crashing on a new machine while avoiding redundant downloads.
-    for nltk_packet in ['stopwords', 'wordnet']:
+    for nltk_packet in ["stopwords", "wordnet"]:
         try:
-            nltk.data.find(f'corpora/{nltk_packet}')
+            nltk.data.find(f"corpora/{nltk_packet}")
         except LookupError:
             nltk.download(nltk_packet, quiet=True)
 
-    # Initialize the DistilBERT text-classification pipeline.
+    # Initialize the Transformer text-classification pipeline.
     # This pipeline automatically handles both the tokenization and the model inference
-    # using the fine-tuned local directory.
+    # using the fine-tuned model hosted on Hugging Face Hub.
     model_distilbert = pipeline(
-        "text-classification", 
-        model="Silvio0/ROBERTA-IMDB-Sentiment", 
+        "text-classification",
+        model="Silvio0/ROBERTA-IMDB-Sentiment",
         tokenizer="Silvio0/ROBERTA-IMDB-Sentiment"
     )
-    
-    # Load the custom tokenizer built for the LSTM model.
+
+    # Load the custom tokenizer built for the LSTM model from the 'models/' directory.
     # This object is responsible for converting text into the exact integer sequences the LSTM expects.
-    tokenizer = joblib.load("IMDB_Sentiment_Tokenizer.joblib")
-    
-    # Load the compiled LSTM neural network architecture and its trained weights.
-    model_lstm = load_model("model_sentiment_lstm.h5")
+    tokenizer = joblib.load("models/IMDB_Sentiment_Tokenizer.joblib")
+
+    # Load the compiled LSTM neural network architecture and its trained weights from the 'models/' directory.
+    model_lstm = load_model("models/model_sentiment_lstm.h5")
 
     return model_distilbert, tokenizer, model_lstm
 
-# ==============================================================================
-# GLOBAL INITIALIZATIONS
-# ==============================================================================
 
+# ==============================================================================
+# 3. GLOBAL INITIALIZATIONS
+# ==============================================================================
 # Execute the cached loading function and assign the objects to global variables.
 model_distilbert, tokenizer, model_lstm = load_all_model()
 
 # Initialize NLP text processing objects globally so they are ready to be used by the cleaning functions.
-# Stopwords remove common meaningless words (e.g., 'the', 'and'), 
+# Stopwords remove common meaningless words (e.g., 'the', 'and'),
 # while the Lemmatizer reduces words to their root form (e.g., 'running' -> 'run').
-stop_words = set(stopwords.words('english'))
+stop_words = set(stopwords.words("english"))
 lemmatizer = WordNetLemmatizer()
 
 
 # ==============================================================================
-# TEXT PREPROCESSING FUNCTION
+# 4. TEXT PREPROCESSING FUNCTIONS
 # ==============================================================================
-
 def clean_text(text: str) -> str:
     """
     Cleans and preprocesses raw text data before feeding it into the LSTM model.
-    This pipeline removes noise (URLs, HTML tags, punctuation), normalizes the text, 
+    This pipeline removes noise (URLs, HTML tags, punctuation), normalizes the text,
     removes stopwords, and lemmatizes the remaining words to reduce the vocabulary size.
     """
-    
     # 1. Remove URLs and website links.
     # Links usually carry no sentiment value and only add noise to the model's vocabulary.
     text = re.sub(r"http\S+|www\.\S+", "", text)
-    
+
     # 2. Remove HTML tags (e.g., '<br />').
-    # IMDB reviews often contain raw HTML. We replace them with a space instead of 
+    # IMDB reviews often contain raw HTML. We replace them with a space instead of
     # an empty string to prevent accidentally merging two separate words together.
     text = re.sub(r"<.*?>", " ", text)
-    
+
     # 3. Remove all non-alphabetical characters.
     # This strips out numbers, emojis, and punctuation marks, leaving only letters (a-z, A-Z) and spaces.
     text = re.sub(r"[^a-zA-Z\s]", " ", text)
-    
+
     # 4. Normalize elongated words (e.g., 'sooooo' becomes 'soo', 'greaaaat' becomes 'greaat').
     # This reduces out-of-vocabulary (OOV) words by capping consecutive repeating characters to a maximum of two.
-    text = re.sub(r"(.)\1{2,}", r"\1\1", text)   
-    
+    text = re.sub(r"(.)\1{2,}", r"\1\1", text)
+
     # 5. Convert the entire text to lowercase for case-insensitivity.
     # We also strip any leading or trailing whitespaces from the string.
     text = text.lower().strip()
-    
+
     # 6. Remove multiple consecutive spaces.
-    # The previous regex replacements often leave behind double or triple spaces. 
+    # The previous regex replacements often leave behind double or triple spaces.
     # This ensures only a single space exists between words.
     text = re.sub(r"\s+", " ", text)
 
     # 7. Tokenize the cleaned string into a list of individual words.
     words = text.split()
-    
+
     # 8. Filter stopwords and apply Lemmatization.
     # - It skips words that are in the 'stop_words' set (meaningless filler words like 'the', 'is').
     # - It applies the WordNetLemmatizer to convert words to their root form (e.g., 'running' -> 'run', 'better' -> 'good').
@@ -131,8 +126,9 @@ def clean_text(text: str) -> str:
     # 9. Reconstruct the list of cleaned, root words back into a single continuous string.
     return " ".join(cleaned_text)
 
+
 def clean_text_bert(text):
-    # Lightweight preprocessing specifically designed for Transformer-based models (e.g., BERT / DistilBERT).
+    # Lightweight preprocessing specifically designed for Transformer-based models (e.g., BERT / DistilBERT / RoBERTa).
     # Unlike traditional NLP pipelines, Transformers already handle tokenization, casing,
     # and contextual understanding internally, so aggressive preprocessing is unnecessary
     # and can even degrade model performance.
@@ -157,11 +153,10 @@ def clean_text_bert(text):
 
 
 # ==============================================================================
-# PREDICTION FUNCTIONS
+# 5. PREDICTION FUNCTIONS
 # ==============================================================================
-
-# Define the inference function for the Hugging Face DistilBERT model.
-# By assigning the globally loaded model to 'ai_reviewer' as a default parameter, 
+# Define the inference function for the Hugging Face Transformer model.
+# By assigning the globally loaded model to 'ai_reviewer' as a default parameter,
 # we maintain clean function calls in the main application UI without passing the model manually.
 def analyze_with_distilbert(target, ai_reviewer=model_distilbert):
     target = [clean_text_bert(text) for text in target]
@@ -169,36 +164,40 @@ def analyze_with_distilbert(target, ai_reviewer=model_distilbert):
 
 
 # Define the inference function for the LSTM model.
-# It takes raw text, cleans it, converts it to numerical sequences, pads it to uniform length, 
+# It takes raw text, cleans it, converts it to numerical sequences, pads it to uniform length,
 # and finally feeds it to the neural network for probability prediction.
 def analyze_with_lstm(target, tokenizer=tokenizer, model=model_lstm):
     # Apply the text cleaning function to each item in the target list.
-    # Note: 'clean_text' must be imported or defined elsewhere in your project.
+    # Note: 'clean_text' is defined above in this module.
     cleaned_text = [clean_text(text) for text in target]
-    
+
     # Convert the cleaned strings into numerical sequences based on the vocabulary.
     cleaned_text_seq = tokenizer.texts_to_sequences(cleaned_text)
-    
+
     # Enforce uniform input shape by padding short sequences with zeros at the beginning ("pre")
     # and truncating excessively long sequences at the end ("post").
     cleaned_text_padded = pad_sequences(
-        cleaned_text_seq, 
-        maxlen=MAX_LENGTH, 
-        padding="pre", 
+        cleaned_text_seq,
+        maxlen=MAX_LENGTH,
+        padding="pre",
         truncating="post"
     )
 
-    # Note: We do not explicitly define 'batch_size' here because Keras/TensorFlow's 
-    # model.predict() automatically uses a default batch_size of 32. 
+    # Note: We do not explicitly define 'batch_size' here because Keras/TensorFlow's
+    # model.predict() automatically uses a default batch_size of 32.
     # It efficiently handles the batching mechanism under the hood.
     return model.predict(cleaned_text_padded)
 
+
+# ==============================================================================
+# 6. SESSION STATE MANAGEMENT
+# ==============================================================================
 def init_state():
     """
     Initializes the necessary Streamlit session state variables.
     This function must be called at the top of the main script.
-    It ensures that the 'result' key exists in the session state 
-    upon the first load of the application, preventing KeyErrors 
+    It ensures that the 'result' key exists in the session state
+    upon the first load of the application, preventing KeyErrors
     when the UI tries to check if results exist.
     """
     # Check if 'result' is already in the session state to avoid overwriting it
@@ -209,7 +208,7 @@ def init_state():
 def clear_status():
     """
     Clears the current analysis results from the Streamlit session state.
-    This function is typically used as an 'on_change' callback triggered by 
+    This function is typically used as an 'on_change' callback triggered by
     input widgets (e.g., when a user uploads a new CSV/Excel file).
     It resets the UI and prevents stale data from displaying on the dashboard.
     """
