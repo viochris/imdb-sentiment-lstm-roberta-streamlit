@@ -7,3 +7,4 @@ tensorflow==2.16.2
 transformers==4.46.3
 torch==2.5.1
 tf-keras==2.16.0
+dill==0.3.9
