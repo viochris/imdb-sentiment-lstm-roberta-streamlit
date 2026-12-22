@@ -81,11 +81,11 @@ RoBERTa is a transformer model that was first trained on a very large amount of 
 
 ## 🖥️ How the App Works
 
-1. **Choose a model.** Pick LSTM or RoBERTa in the sidebar. The choice applies to both the single review tab and the batch tab.
-2. **Give the input.** Type one review, or upload a file with a `review` column. Rows with an empty review are removed before the analysis.
-3. **Clean the text.** The LSTM path removes punctuation, numbers, and stopwords and lemmatizes the words. The RoBERTa path keeps the sentence almost as written and only removes links, HTML tags, and extra spaces.
-4. **Predict.** The selected model returns a label and a probability for each review. The app turns this into Positive or Negative with a confidence score.
-5. **Show the result.** A single review gets a colored result box. A file gets a preview table, a CSV download, and a dashboard.
+1. **Choose a model.** Pick LSTM or RoBERTa in the sidebar. The choice applies to both the single review tab and the batch tab. RoBERTa is selected when the app opens, and you can change it at any time. Changing it clears the previous batch result, so you need to run the analysis again.
+2. **Give the input.** Type one review, or upload a file with a `review` column. Rows with an empty review are removed before the analysis. The file needs to be in CSV or Excel format. Nothing is analyzed until you click the button, so you can check your input first.
+3. **Clean the text.** The LSTM path removes punctuation, numbers, and stopwords and lemmatizes the words. The RoBERTa path keeps the sentence almost as written and only removes links, HTML tags, and extra spaces. The two paths are different because each model expects text in the form that it was trained on.
+4. **Predict.** The selected model returns a label and a probability for each review. The app turns this into Positive or Negative with a confidence score. For the LSTM, the confidence is calculated from a single score, while RoBERTa returns the probability of its chosen label directly. In both cases the value shown is between 50% and 100%.
+5. **Show the result.** A single review gets a colored result box. A file gets a preview table, a CSV download, and a dashboard. The batch result stays on the page while you download it, until you change the model or the uploaded file.
 
 ### 🔄 End to End Flowchart
 
@@ -109,34 +109,34 @@ flowchart TD
 
 ### 🏡 Home Page
 ![Home UI](assets/home_ui.png)
-*The landing page shows the model selector in the sidebar and two tabs in the main area. A short quick start guide is displayed while the text box is still empty.*
+*The landing page shows the model selector in the sidebar and two tabs in the main area. A short quick start guide is displayed while the text box is still empty. The guide explains the two steps needed to get a first result, so a new visitor can start right away.*
 
 ### 😊 Positive Review
 ![Single Positive](assets/single_positive.png)
-*A favorable review is shown in a green box together with its confidence score. The analyzed text is repeated above the result.*
+*A favorable review is shown in a green box together with its confidence score. The analyzed text is repeated above the result. This is the simplest way to check how a particular comment is read by the selected model.*
 
 ### 😞 Negative Review
 ![Single Negative](assets/single_negative.png)
-*An unfavorable review is shown in a red box. The difference between the two outcomes is visible at a glance.*
+*An unfavorable review is shown in a red box. The difference between the two outcomes is visible at a glance. The percentage below the label shows how strongly the selected model leans toward Negative.*
 
 ### 🔀 Same Sentence, Two Models
 ![Negation with LSTM](assets/negation_lstm.png)
-*The sentence "This movie is not good." analyzed by the LSTM. The word "not" is removed during cleaning, so the LSTM labels it Positive with low confidence.*
+*The sentence "This movie is not good." analyzed by the LSTM. The word "not" is removed during cleaning, so the LSTM labels it Positive with low confidence. This is a real limitation of the LSTM path and it is also listed under System Limitations.*
 
 ![Negation with RoBERTa](assets/negation_roberta.png)
-*The same sentence analyzed with RoBERTa selected. This path keeps the word "not" in the input.*
+*The same sentence analyzed with RoBERTa selected. This path keeps the word "not" in the input. Compare this result with the one above to see how the choice of model and preprocessing can affect the answer.*
 
 ### 📂 File Upload
 ![Batch Upload](assets/batch_upload.png)
-*After a valid file is uploaded, the Analyze Entire Dataset button appears. The file has already been checked for the `review` column at this point.*
+*After a valid file is uploaded, the Analyze Entire Dataset button appears. The file has already been checked for the `review` column at this point. A file without that column is stopped before any analysis runs, so you can fix it and upload it again.*
 
 ### 📋 Batch Result
 ![Batch Result](assets/batch_result.png)
-*The page previews the first five rows with their new Sentiment and Confidence columns. The full table can be downloaded with the button below it.*
+*The page previews the first five rows with their new Sentiment and Confidence columns. The full table can be downloaded with the button below it. The preview is meant for a quick check that the file was read correctly, while the CSV file contains every processed row.*
 
 ### 📈 Dashboard
 ![Batch Dashboard](assets/batch_dashboard.png)
-*The donut chart shows the share of each sentiment. The histogram shows how the confidence scores are spread across the file.*
+*The donut chart shows the share of each sentiment. The histogram shows how the confidence scores are spread across the file. Both charts are interactive, so you can hover over them to see the exact values.*
 
 ---
 
@@ -161,9 +161,9 @@ flowchart TD
 ## 💻 Installation & Usage
 
 ### 📋 Prerequisites
-* **Python 3.9 to 3.12.** The pinned versions of TensorFlow and PyTorch are meant for this range. If you have a newer Python, create the virtual environment with a supported version.
-* **Enough disk space and memory.** TensorFlow, PyTorch, and the RoBERTa model are all large. An installation can take several gigabytes, so check your free space first.
-* **An internet connection at the first start.** The app downloads the RoBERTa model from Hugging Face and two NLTK word lists. Later starts reuse the downloaded files.
+* **Python 3.9 to 3.12.** The pinned versions of TensorFlow and PyTorch are meant for this range. If you have a newer Python, create the virtual environment with a supported version. A virtual environment also keeps these libraries separate from your other projects.
+* **Enough disk space and memory.** TensorFlow, PyTorch, and the RoBERTa model are all large. An installation can take several gigabytes, so check your free space first. If the installation stops with a "No space left on device" message, free some space and run the command again.
+* **An internet connection at the first start.** The app downloads the RoBERTa model from Hugging Face and two NLTK word lists. Later starts reuse the downloaded files. No account or API key is needed for these downloads.
 
 ### 🛠️ Run It Locally
 
@@ -198,46 +198,46 @@ Then open `http://localhost:8501`. The first start takes a while because both mo
 
 ### 🧭 How to Use It
 
-**Analyzing one review:** choose a model in the sidebar, open the **📝 Single Text Input** tab, write a review in English, and click **Analyze Text**. Complete sentences with a clear opinion usually give the model more to work with.
+**Analyzing one review:** choose a model in the sidebar, open the **📝 Single Text Input** tab, write a review in English, and click **Analyze Text**. Complete sentences with a clear opinion usually give the model more to work with. You can then switch the model in the sidebar and click the button again to compare the answers.
 
-**Analyzing a file:** open the **📊 Batch Processing (CSV/Excel)** tab, upload your file, and click **Analyze Entire Dataset**. You can try this with `sample_data/sample_reviews.csv`, and then save the output with **Download Processed CSV**.
+**Analyzing a file:** open the **📊 Batch Processing (CSV/Excel)** tab, upload your file, and click **Analyze Entire Dataset**. You can try this with `sample_data/sample_reviews.csv`, and then save the output with **Download Processed CSV**. Scroll down to the dashboard to see the overall share of positive and negative reviews.
 
 ### 📑 File Rules
-* The file must have a column named exactly `review`. The name is case sensitive, so `Review` is rejected. Other columns are kept in the result.
-* Only the first sheet of an Excel file is read. Other sheets are ignored without a warning. Move your data to the first sheet before uploading.
-* Rows with an empty review are removed. This includes cells that contain only spaces. Keep an ID column if you need to match results to your original rows.
+* The file must have a column named exactly `review`. The name is case sensitive, so `Review` is rejected. Other columns are kept in the result. If the column is missing, the app shows an error message and does not run either model.
+* Only the first sheet of an Excel file is read. Other sheets are ignored without a warning. Move your data to the first sheet before uploading. This applies only to Excel files, because a CSV file has no sheets.
+* Rows with an empty review are removed. This includes cells that contain only spaces. Keep an ID column if you need to match results to your original rows. Because of this, the result can have fewer rows than the file that you uploaded.
 
 ---
 
 ## ✅ Conclusion
 
-This project puts two different approaches to sentiment analysis into one application. The LSTM shows what a compact model with careful text preparation can do, while RoBERTa offers a transformer that reads the sentence with more of its context. Either one can be used for a single review or for a whole file, and the results should still be checked by a person when they matter.
+This project puts two different approaches to sentiment analysis into one application. The LSTM shows what a compact model with careful text preparation can do, while RoBERTa offers a transformer that reads the sentence with more of its context. Either one can be used for a single review or for a whole file, and the results should still be checked by a person when they matter. The most useful lesson is that the two models can be tried on the same input, which makes their strengths and weaknesses much easier to see than in a written description. The sections below list what works well, what does not, and what could be improved next.
 
 ---
 
 ## 💪 Strengths
-* **Direct comparison.** Both models are available in the same interface. You can test one sentence on each and see where they agree or disagree. This makes their differences easy to demonstrate.
-* **Preparation suited to each model.** The LSTM receives heavily cleaned text, as it did in training. RoBERTa receives nearly the original sentence. Neither model is forced to use the other's preparation.
-* **Useful for more than one review.** The batch mode, dashboard, and CSV export turn a list of comments into a labeled table and a summary. The output can be used in a spreadsheet or a presentation.
-* **Simple, separated code.** The interface is in `app.py`, while loading, cleaning, and prediction are in `function.py`. This makes the project easier to read and change.
+* **Direct comparison.** Both models are available in the same interface. You can test one sentence on each and see where they agree or disagree. This makes their differences easy to demonstrate. This is helpful for learning, because the effect of different preprocessing and model designs can be seen on real input.
+* **Preparation suited to each model.** The LSTM receives heavily cleaned text, as it did in training. RoBERTa receives nearly the original sentence. Neither model is forced to use the other's preparation. This keeps each prediction path consistent with the way its model expects to receive text.
+* **Useful for more than one review.** The batch mode, dashboard, and CSV export turn a list of comments into a labeled table and a summary. The output can be used in a spreadsheet or a presentation. A user can go from a raw file to a labeled result in a few clicks, without copying reviews one at a time.
+* **Simple, separated code.** The interface is in `app.py`, while loading, cleaning, and prediction are in `function.py`. This makes the project easier to read and change. For example, the layout of the page can be changed without touching the functions that run the models.
 
 ---
 
 ## ⚠️ System Limitations
-* **LSTM loses negations.** The stopword list removes words such as "not" and "no". As a result, "This movie is not good" looks the same as "This movie is good" to the LSTM. Short reviews that depend on a negation should not be trusted with this model.
-* **Only two classes.** Neutral and mixed opinions are still forced into Positive or Negative. A review with equal praise and criticism gets one side, sometimes with high confidence.
-* **Long reviews are cut.** The LSTM reads the first 200 words after cleaning, and RoBERTa reads the first 512 tokens. An opinion at the very end of a long review can therefore be missed.
-* **English movie reviews only.** Both models are used here for this kind of text. Results for other languages, products, or services are not reliable.
-* **Confidence is not accuracy.** A high score shows that the model leans strongly toward its label. It does not guarantee that the label is correct, and scores from two different models should not be compared as if they were on the same scale.
-* **Heavy to run.** Both models are loaded even if you only use one. This needs much more memory than the LSTM-only edition and may be too much for small free hosting.
+* **LSTM loses negations.** The stopword list removes words such as "not" and "no". As a result, "This movie is not good" looks the same as "This movie is good" to the LSTM. Short reviews that depend on a negation should not be trusted with this model. RoBERTa keeps these words in its input, so it is the better choice for this kind of sentence, although it can still make mistakes.
+* **Only two classes.** Neutral and mixed opinions are still forced into Positive or Negative. A review with equal praise and criticism gets one side, sometimes with high confidence. For that reason, the donut chart should be read as a split between two labels and not as a full picture of audience opinion.
+* **Long reviews are cut.** The LSTM reads the first 200 words after cleaning, and RoBERTa reads the first 512 tokens. An opinion at the very end of a long review can therefore be missed. The app does not show a warning when this happens, so very long reviews are worth checking by hand if their result matters.
+* **English movie reviews only.** Both models are used here for this kind of text. Results for other languages, products, or services are not reliable. The app does not detect the language or the topic, so it will still return a label for text that it was never meant to read. Such a label should simply not be trusted.
+* **Confidence is not accuracy.** A high score shows that the model leans strongly toward its label. It does not guarantee that the label is correct, and scores from two different models should not be compared as if they were on the same scale. It is best used as a hint for which reviews to check first, starting with the ones closest to 50%.
+* **Heavy to run.** Both models are loaded even if you only use one. This needs much more memory than the LSTM-only edition and may be too much for small free hosting. On a machine without a GPU, a large batch analyzed with RoBERTa can also take a long time. Splitting a big file into smaller parts helps in that situation.
 
 ---
 
 ## 🔮 Future Work
-* **Load models only when needed.** Loading RoBERTa only after it is selected would make the start faster and use less memory.
-* **Compare both models in one view.** Showing the two answers side by side would save switching back and forth.
-* **Keep negation words for the LSTM.** This requires changing the stopword list and training the model again.
-* **Add explanations.** Highlighting the words that influenced a prediction would help users judge whether to trust it.
+* **Load models only when needed.** Loading RoBERTa only after it is selected would make the start faster and use less memory. At the moment both models are loaded as soon as the app starts, even for a user who only wants the LSTM. This change would mostly help computers and hosting services with limited memory. The trade-off is that the first RoBERTa prediction would then take longer than the ones after it.
+* **Compare both models in one view.** Showing the two answers side by side would save switching back and forth. The user would type a review once and see both labels and confidence scores next to each other. The same idea could be applied to batch files by adding one result column for each model. Rows where the two models disagree could then be filtered out and checked by hand.
+* **Keep negation words for the LSTM.** This requires changing the stopword list and training the model again. Words such as "not", "no", and "never" would be kept so that the model can learn how they change the meaning of a sentence. Simply keeping them in the app is not enough, because the current model was trained on text without them. The retrained model should be tested on pairs of sentences that differ only by a negation.
+* **Add explanations.** Highlighting the words that influenced a prediction would help users judge whether to trust it. This would show why a review received its label instead of only showing the final answer. It would also reveal cases where a model relied on a word that has nothing to do with the opinion. Explanations are a guide and not a proof, so they should be read with that in mind.
 
 ---
 
