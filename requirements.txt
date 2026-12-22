@@ -4,6 +4,7 @@ plotly==5.24.1
 nltk==3.9.1
 joblib==1.4.2
 tensorflow==2.16.2
+keras==3.10.0
 transformers==4.46.3
 torch==2.5.1
 tf-keras==2.16.0
