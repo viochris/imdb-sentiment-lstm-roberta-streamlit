@@ -160,7 +160,7 @@ def clean_text_bert(text):
 # we maintain clean function calls in the main application UI without passing the model manually.
 def analyze_with_distilbert(target, ai_reviewer=model_distilbert):
     target = [clean_text_bert(text) for text in target]
-    return ai_reviewer(target, batch_size=8)
+    return ai_reviewer(target, batch_size=8, truncation=True, max_length=512)
 
 
 # Define the inference function for the LSTM model.
