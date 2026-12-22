@@ -70,7 +70,7 @@ def load_all_model():
 # 3. GLOBAL INITIALIZATIONS
 # ==============================================================================
 # Execute the cached loading function and assign the objects to global variables.
-model_distilbert, tokenizer, model_lstm = load_all_model()
+model_roberta, tokenizer, model_lstm = load_all_model()
 
 # Initialize NLP text processing objects globally so they are ready to be used by the cleaning functions.
 # Stopwords remove common meaningless words (e.g., 'the', 'and'),
@@ -158,7 +158,7 @@ def clean_text_bert(text):
 # Define the inference function for the Hugging Face Transformer model.
 # By assigning the globally loaded model to 'ai_reviewer' as a default parameter,
 # we maintain clean function calls in the main application UI without passing the model manually.
-def analyze_with_distilbert(target, ai_reviewer=model_distilbert):
+def analyze_with_roberta(target, ai_reviewer=model_roberta):
     target = [clean_text_bert(text) for text in target]
     return ai_reviewer(target, batch_size=8, truncation=True, max_length=512)
 
