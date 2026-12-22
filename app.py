@@ -9,10 +9,9 @@ import plotly.express as px
 import streamlit as st
 
 # --- Local Module Imports ---
-# Import custom ML inference, text preprocessing, and session state helper functions from 'function.py'.
+# Import custom ML inference and session state helper functions from 'function.py'.
 from function import (
     analyze_with_distilbert,
-    clean_text,
     analyze_with_lstm,
     init_state,
     clear_status
@@ -39,7 +38,7 @@ st.markdown(
     "Welcome to the Sentiment Analysis Dashboard! "
     "You can evaluate movie reviews as either **Positive** or **Negative** "
     "using two powerful AI architectures: a custom-trained **LSTM** neural network "
-    "or a state-of-the-art **DistilBERT** transformer model."
+    "or a fine-tuned **RoBERTa** transformer model."
 )
 
 # Initialize required session state variables before rendering interactive components.
@@ -55,11 +54,12 @@ with st.sidebar:
     # while the user sees a much cleaner, icon-rich interface.
     model_display_names = {
         "LSTM": "⚙️ LSTM Network",
-        "Transformers": "🤖 Transformers (DistilBERT)"
+        "Transformers": "🤖 Transformers (RoBERTa)"
     }
 
     # Enhance the radio button UI using 'format_func' to inject the custom labels,
     # and 'captions' to provide a sleek, modern subtitle for each option.
+    # 'on_change=clear_status' resets stale batch results whenever the user switches models.
     model = st.radio(
         "✨ Choose Your AI Model",
         ["LSTM", "Transformers"],
@@ -69,7 +69,8 @@ with st.sidebar:
             "Fast & lightweight processing.",
             "State-of-the-art accuracy."
         ],
-        help="DistilBERT provides deep contextual understanding, while LSTM is optimized for speed and lower resource consumption."
+        on_change=clear_status,
+        help="RoBERTa provides deep contextual understanding, while LSTM is optimized for speed and lower resource consumption."
     )
 
 
@@ -126,9 +127,9 @@ with tab_text:
                         label = "Negative"
                         score = 1.0 - raw_score
 
-                # --- Transformers (DistilBERT) Inference ---
+                # --- Transformers (RoBERTa) Inference ---
                 elif model == "Transformers":
-                    # The DistilBERT pipeline returns a list of dictionaries; we extract the first result.
+                    # The RoBERTa pipeline returns a list of dictionaries; we extract the first result.
                     prediction_result = analyze_with_distilbert([text_input])[0]
 
                     # Extract the confidence score and map the Hugging Face label to human-readable text.
@@ -221,9 +222,9 @@ with tab_df:
     if df_input is not None:
 
         # Determine the file type based on the extension and read it into a Pandas DataFrame.
-        if df_input.name.endswith(".csv"):
+        if df_input.name.lower().endswith(".csv"):
             df = pd.read_csv(df_input)
-        elif df_input.name.endswith(".xlsx"):
+        elif df_input.name.lower().endswith(".xlsx"):
             df = pd.read_excel(df_input)
 
         # CRITICAL VALIDATION: Ensure the dataset contains the required target column.
@@ -231,7 +232,16 @@ with tab_df:
         if "review" not in df.columns:
             st.error("❌ Invalid dataset! Could not find a column named **'review'**. Please check your file and try again.")
         else:
-            # Extract the 'review' column, force convert all entries to strings (to handle nulls/numbers),
+            # Drop rows with missing or whitespace-only reviews and reset the index.
+            df = df.dropna(subset=["review"])
+            df = df[df["review"].astype(str).str.strip() != ""].reset_index(drop=True)
+
+            # Guard against empty datasets after filtering to prevent model inference errors.
+            if df.empty:
+                st.warning("No valid reviews found in the 'review' column after removing empty rows.", icon="⚠️")
+                st.stop()
+
+            # Extract the 'review' column, cast entries to strings (e.g., to handle numeric values),
             # and convert it into a Python list for batch inference.
             df_text = df["review"].astype(str).to_list()
 
@@ -267,7 +277,7 @@ with tab_df:
                                 for score in prediction_result
                             ]
 
-                        # --- Transformers (DistilBERT) Batch Inference ---
+                        # --- Transformers (RoBERTa) Batch Inference ---
                         elif model == "Transformers":
                             # The pipeline processes the list and returns a list of prediction dictionaries.
                             prediction_result = analyze_with_distilbert(df_text)
