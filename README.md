@@ -8,6 +8,7 @@
 ![NLTK](https://img.shields.io/badge/NLTK-Text%20Cleaning-3776AB)
 ![Plotly](https://img.shields.io/badge/Plotly-Charts-3F4F75?logo=plotly&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://imdb-sentiment-lstm-roberta-app.streamlit.app/)
 
 ## 📌 Overview
 
@@ -16,6 +17,8 @@ This repository contains a Streamlit web application that reads English movie re
 You can analyze a single review by typing it into a text box, or you can upload a CSV or Excel file and have every row labeled at once, with a dashboard that summarizes the result. The models run on the same machine as the app, so no paid AI service or API key is needed.
 
 If you only need the smaller model and want a faster installation, there is also a lightweight edition at [imdb-sentiment-lstm-streamlit](https://github.com/viochris/imdb-sentiment-lstm-streamlit).
+
+🔗 **Try it live:** [IMDB Sentiment Analyzer on Streamlit Cloud](https://imdb-sentiment-lstm-roberta-app.streamlit.app/)
 
 > **Note:** This is an educational and portfolio project. Both models can be wrong, so their labels should not be the only basis for an important decision.
 
