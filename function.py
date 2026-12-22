@@ -50,7 +50,7 @@ def load_all_model():
     # Initialize the Transformer text-classification pipeline.
     # This pipeline automatically handles both the tokenization and the model inference
     # using the fine-tuned model hosted on Hugging Face Hub.
-    model_distilbert = pipeline(
+    model_roberta = pipeline(
         "text-classification",
         model="Silvio0/ROBERTA-IMDB-Sentiment",
         tokenizer="Silvio0/ROBERTA-IMDB-Sentiment"
@@ -63,7 +63,7 @@ def load_all_model():
     # Load the compiled LSTM neural network architecture and its trained weights from the 'models/' directory.
     model_lstm = load_model("models/model_sentiment_lstm.h5")
 
-    return model_distilbert, tokenizer, model_lstm
+    return model_roberta, tokenizer, model_lstm
 
 
 # ==============================================================================
