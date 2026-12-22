@@ -11,7 +11,7 @@ import streamlit as st
 # --- Local Module Imports ---
 # Import custom ML inference and session state helper functions from 'function.py'.
 from function import (
-    analyze_with_distilbert,
+    analyze_with_roberta,
     analyze_with_lstm,
     init_state,
     clear_status
@@ -130,7 +130,7 @@ with tab_text:
                 # --- Transformers (RoBERTa) Inference ---
                 elif model == "Transformers":
                     # The RoBERTa pipeline returns a list of dictionaries; we extract the first result.
-                    prediction_result = analyze_with_distilbert([text_input])[0]
+                    prediction_result = analyze_with_roberta([text_input])[0]
 
                     # Extract the confidence score and map the Hugging Face label to human-readable text.
                     score = float(prediction_result["score"])
@@ -284,7 +284,7 @@ with tab_df:
                         # --- Transformers (RoBERTa) Batch Inference ---
                         elif model == "Transformers":
                             # The pipeline processes the list and returns a list of prediction dictionaries.
-                            prediction_result = analyze_with_distilbert(df_text)
+                            prediction_result = analyze_with_roberta(df_text)
 
                             # Extract the numerical scores as PURE FLOATS for accurate chart visualization.
                             df["Confidence"] = [float(result["score"]) for result in prediction_result]
